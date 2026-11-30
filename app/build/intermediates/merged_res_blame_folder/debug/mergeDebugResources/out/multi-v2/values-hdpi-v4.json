@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.dayx.lifequest.app-mergeDebugResources-47:/values-hdpi-v4/values-hdpi-v4.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\Muizwag\\.gradle\\caches\\8.14.6\\transforms\\9ba71f26a6793fc557c9c9ecbb794b48\\transformed\\appcompat-1.6.1\\res\\values-hdpi-v4\\values-hdpi-v4.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "6",
+                        "endColumns": "13",
+                        "endOffsets": "327"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,16 @@
+R_DEF: Internal format may change without notice
+local
+color ic_launcher_background
+drawable ic_launcher_foreground
+drawable lq_logo
+font mona_12_text_hk
+font pixel
+font pixel_bold
+font seven_fifteen_mono_rounded_regular
+mipmap ic_launcher
+mipmap ic_launcher_foreground
+mipmap ic_launcher_round
+raw cue
+raw plush
+raw summit
+style Theme.LifeQuest
