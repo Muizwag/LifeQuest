@@ -1,4 +1,4 @@
-# Life Quest ⚔️
+# Life Quest ⚔️👾
 
 **Turn your daily discipline into a high-stakes RPG.**
 
