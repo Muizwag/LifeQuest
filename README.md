@@ -39,3 +39,4 @@ Life Quest is a native Android gamified habit and task-tracking application buil
 ## 📜 Philosophy
 
 Self-improvement apps shouldn't lock basic discipline behind monthly subscriptions or clutter your focus with ads. Life Quest is built to be fast, tactile, offline-friendly, and completely free.
+<img width="1220" height="2712" alt="Screenshot_2026-12-01-20-06-37-991_com dayx lifequest" src="https://github.com/user-attachments/assets/1d28c637-bd35-4bf9-8d5b-29412b221427" />
