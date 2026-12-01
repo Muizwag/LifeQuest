@@ -42,33 +42,59 @@ Self-improvement apps shouldn't lock basic discipline behind monthly subscriptio
 
 ---
 
-## 🖼️⬇️ Screenshots
+## 📱 Screenshots
+
+### 🚀 Overview & Progression
 <table>
-<tr>
-<td><img src="https://github.com/user-attachments/assets/fded13cd-7d0b-4c04-b37e-139ff9cffce6" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/14762749-2547-40b5-86c3-44f288eb8e82" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/df8471fb-7c58-49ce-92ba-800f1fc73949" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/f595aec9-49b2-40c8-a7d2-ceb6bf11adda" height="350" /></td>
-</tr>
-<tr>
-<td><img src="https://github.com/user-attachments/assets/9be50c5c-5da5-4676-99f1-a31bdb78a91e" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/87caa9e2-a15e-45d5-8b39-e92e300162f6" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/7df63af4-3f52-4b2c-97b3-f8958aae5dca" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/e9c2b25d-99e0-48cd-9a94-a805f5d5c8b2" height="350" /></td>
-</tr>
-<tr>
-<td><img src="https://github.com/user-attachments/assets/24a55c3c-c268-4997-a381-8cd8096371dd" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/b8fd1780-1aa3-4b8d-900c-1ea3c242c9d8" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/19ad9923-f2c6-4adb-a8d4-3e7e35890cc7" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/91f8f461-cf9b-482a-a1be-70fe53fa8924" height="350" /></td>
-</tr>
-<tr>
-<td><img src="https://github.com/user-attachments/assets/b0b1bdc8-6067-4c6a-ae77-909c0de9c850" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/e96ac185-5670-401b-894a-9601dbe18ae7" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/ef312935-d7a2-4b46-aa2f-b7af24a05815" height="350" /></td>
-<td><img src="https://github.com/user-attachments/assets/9ed62ad3-11de-4f04-b640-b900fc9cceb4" height="350" /></td>
-</tr>
-<tr>
-<td><img src="https://github.com/user-attachments/assets/9a5e07fd-eab3-4079-9bed-e4e81a9c4458" height="350" /></td>
-</tr>
-</table>   
+  <tr>
+    <td align="center">
+      <img src="PASTE_SPLASH_SCREEN_URL" height="320" alt="Splash Screen" /><br />
+      <sub><b>Splash Screen</b></sub>
+    </td>
+    <td align="center">
+      <img src="PASTE_STATS_OVERVIEW_URL" height="320" alt="Stats Overview" /><br />
+      <sub><b>Profile & Overall XP</b></sub>
+    </td>
+    <td align="center">
+      <img src="PASTE_SKILL_CATEGORIES_URL" height="320" alt="Skill Categories" /><br />
+      <sub><b>Skill Breakdown (Mind, Craft, Social)</b></sub>
+    </td>
+    <td align="center">
+      <img src="PASTE_TROPHIES_URL" height="320" alt="Trophies" /><br />
+      <sub><b>Achievements & Trophies</b></sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><b>⚙️ View Customization & Settings Screenshots</b></summary>
+<br />
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="PASTE_THEMES_URL" height="320" alt="Unlockable Themes" /><br />
+      <sub><b>Unlockable Themes</b></sub>
+    </td>
+    <td align="center">
+      <img src="PASTE_HEADER_GRAPHICS_URL" height="320" alt="Header & Graphics" /><br />
+      <sub><b>Header & Graphics Quality</b></sub>
+    </td>
+    <td align="center">
+      <img src="PASTE_EFFECTS_TOGGLES_URL" height="320" alt="Visual Effects" /><br />
+      <sub><b>Animation Toggles</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="PASTE_VIBRATION_URL" height="320" alt="Haptics & Vibration" /><br />
+      <sub><b>Haptic Feedback</b></sub>
+    </td>
+    <td align="center">
+      <img src="PASTE_REMINDERS_URL" height="320" alt="Quest Reminders" /><br />
+      <sub><b>Daily Quest Reminders</b></sub>
+    </td>
+    <td></td>
+  </tr>
+</table>
+</details>
