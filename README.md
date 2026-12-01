@@ -55,3 +55,6 @@ Self-improvement apps shouldn't lock basic discipline behind monthly subscriptio
 <img width="1220" height="2712" alt="Screenshot_2026-12-01-20-26-02-562_com dayx lifequest" src="https://github.com/user-attachments/assets/ef312935-d7a2-4b46-aa2f-b7af24a05815" />
 <img width="1220" height="2712" alt="Screenshot_2026-12-01-20-25-59-056_com dayx lifequest" src="https://github.com/user-attachments/assets/9ed62ad3-11de-4f04-b640-b900fc9cceb4" />
 <img width="1220" height="2712" alt="Screenshot_2026-12-01-20-25-39-892_com dayx lifequest" src="https://github.com/user-attachments/assets/9a5e07fd-eab3-4079-9bed-e4e81a9c4458" />
+| | |
+|:-:|:-:|
+| ![screen1](images/1.png) | ![screen2](images/2.png) |   
