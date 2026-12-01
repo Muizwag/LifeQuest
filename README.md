@@ -39,6 +39,9 @@ Life Quest is a native Android gamified habit and task-tracking application buil
 ## 📜 Philosophy
 
 Self-improvement apps shouldn't lock basic discipline behind monthly subscriptions or clutter your focus with ads. Life Quest is built to be fast, tactile, offline-friendly, and completely free.
+| |
+|:-:|
+| <img src="https://github.com/user-attachments/assets/14762749-2547-40b5-86c3-44f288eb8e82" width="300" /> |     
 <img width="800" height="1778" alt="Screenshot_2026-12-01-20-06-37-991_com dayx lifequest" src="https://github.com/user-attachments/assets/14762749-2547-40b5-86c3-44f288eb8e82" />
 <img width="1220" height="2712" alt="Screenshot_2026-12-01-20-28-06-449_com dayx lifequest" src="https://github.com/user-attachments/assets/df8471fb-7c58-49ce-92ba-800f1fc73949" />
 <img width="1220" height="2712" alt="Screenshot_2026-12-01-20-28-02-104_com dayx lifequest" src="https://github.com/user-attachments/assets/f595aec9-49b2-40c8-a7d2-ceb6bf11adda" />
@@ -55,6 +58,3 @@ Self-improvement apps shouldn't lock basic discipline behind monthly subscriptio
 <img width="1220" height="2712" alt="Screenshot_2026-12-01-20-26-02-562_com dayx lifequest" src="https://github.com/user-attachments/assets/ef312935-d7a2-4b46-aa2f-b7af24a05815" />
 <img width="1220" height="2712" alt="Screenshot_2026-12-01-20-25-59-056_com dayx lifequest" src="https://github.com/user-attachments/assets/9ed62ad3-11de-4f04-b640-b900fc9cceb4" />
 <img width="1220" height="2712" alt="Screenshot_2026-12-01-20-25-39-892_com dayx lifequest" src="https://github.com/user-attachments/assets/9a5e07fd-eab3-4079-9bed-e4e81a9c4458" />
-| | |
-|:-:|:-:|
-| ![screen1](images/1.png) | ![screen2](images/2.png) |   
