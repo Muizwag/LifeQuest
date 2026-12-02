@@ -1,4 +1,4 @@
-com.dayx.lifequest.test.app-androidTest-0 C:\Users\Muizwag\Downloads\LifeQuest-Android\LifeQuest\app\build\generated\res\resValues\androidTest\debug
-com.dayx.lifequest.test.app-mergeDebugAndroidTestResources-1 C:\Users\Muizwag\Downloads\LifeQuest-Android\LifeQuest\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
-com.dayx.lifequest.test.app-mergeDebugAndroidTestResources-2 C:\Users\Muizwag\Downloads\LifeQuest-Android\LifeQuest\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
-com.dayx.lifequest.test.app-debugAndroidTest-3 C:\Users\Muizwag\Downloads\LifeQuest-Android\LifeQuest\app\build\intermediates\merged_res\debugAndroidTest\mergeDebugAndroidTestResources
+com.dayx.lifequest.test.app-androidTest-0 C:\Users\Muizwag\Documents\GitHub\LifeQuest\app\build\generated\res\resValues\androidTest\debug
+com.dayx.lifequest.test.app-mergeDebugAndroidTestResources-1 C:\Users\Muizwag\Documents\GitHub\LifeQuest\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
+com.dayx.lifequest.test.app-mergeDebugAndroidTestResources-2 C:\Users\Muizwag\Documents\GitHub\LifeQuest\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
+com.dayx.lifequest.test.app-debugAndroidTest-3 C:\Users\Muizwag\Documents\GitHub\LifeQuest\app\build\intermediates\merged_res\debugAndroidTest\mergeDebugAndroidTestResources

@@ -16,6 +16,7 @@ val LANGS = listOf(
     LangDef("es", "Espa\u00F1ol"),
     LangDef("fr", "Fran\u00E7ais"),
     LangDef("nl", "Nederlands"),
+    LangDef("ru", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439"),
     LangDef("ar", "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"),
     LangDef("hi", "\u0939\u093F\u0928\u094D\u0926\u0940"),
     LangDef("ja", "\u65E5\u672C\u8A9E"),
@@ -52,7 +53,7 @@ fun trReason(r: String): String {
 
 private fun r(k: String, de: String, es: String, fr: String) = arrayOf(k, de, es, fr)
 
-// Extra language files. Strings2.kt (Dutch, Arabic, Hindi) and Strings3.kt (Japanese, Chinese) each offer a function
+// Extra language files. Strings2.kt (Dutch, Arabic, Hindi) and Strings3.kt (Japanese, Chinese, Russian) each offer a function
 // that returns language code -> (English text -> translation). If a file is not in the project, it is skipped.
 @Suppress("UNCHECKED_CAST")
 private fun loadPack(className: String, fn: String): Map<String, Map<String, String>> = try {

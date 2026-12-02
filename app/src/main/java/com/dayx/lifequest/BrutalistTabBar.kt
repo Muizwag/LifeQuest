@@ -16,6 +16,7 @@
 // Only common Compose APIs are used (no Context, no R), so the file can move to commonMain as it is.
 package com.dayx.lifequest.ui.components
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -255,6 +256,7 @@ private fun BrutalistTabSlot(tab: BrutalistTab, index: Int, selected: Boolean, p
  * Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).
  * onSelect(index) is the place for a tap vibration or a sound.
  */
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 fun BrutalistTabBar(tabs: List<BrutalistTab>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier,
                     springy: Boolean = true, fancy: Boolean = true) {

@@ -3340,24 +3340,30 @@ fun LearnedCard(p: Pal, s: State, beh: BehaviorProfile, now: Long) {
 }
 
 // ================= ultra mode activation =================
-// The skull: 13 x 13 pixels. # = bone, e = eye sockets, n = nose, t = teeth gaps.
+// A human skull seen from the front, 15 x 17 pixels: a wide cranium, brow ridge, square eye sockets, a nasal cavity, cheekbones that
+// narrow into the upper jaw, two rows of teeth and a pointed chin.
+// # = bone, e = eye sockets, n = nose, t = teeth gaps, c = a crack that glows crimson when the skull overloads.
 private val SKULL = listOf(
-    "..#########..",
-    ".###########.",
-    "#############",
-    "#############",
-    "##eee###eee##",
-    "#eeeee#eeeee#",
-    "#eeeee#eeeee#",
-    "##eee###eee##",
-    "######n######",
-    ".####nnn####.",
-    "..#########..",
-    "..#t#t#t#t#..",
-    "...#t#t#t#...")
+    "....#######....",
+    "..#####c#####..",
+    ".#####c#######.",
+    "######cc#######",
+    "#######c#######",
+    "########c######",
+    "###############",
+    "##eeee###eeee##",
+    "#eeeeee#eeeeee#",
+    "#eeeeee#eeeeee#",
+    "##eeee#n#eeee##",
+    ".####nnnnn####.",
+    "..####nnn####..",
+    "...#########...",
+    "...#t#t#t#t#...",
+    "....#t#t#t#....",
+    ".....#####.....")
 
 // Draws the skull at the middle (cx, cy): hard shadow, black border, bone with bevel. overload 0..1 turns the eyes and the details
-// crimson and tints the bone. ox shifts it sideways (used for the glitch slices).
+// crimson, tints the bone and lights the cracks. ox shifts it sideways (used for the glitch slices).
 private fun DrawScope.drawSkull(cx: Float, cy: Float, cell: Float, overload: Float, bw: Float, ox: Float) {
     val ink = BrutalistPalette.Ink
     val crimson = Color(0xFFFF1E38)
@@ -3370,6 +3376,7 @@ private fun DrawScope.drawSkull(cx: Float, cy: Float, cell: Float, overload: Flo
     for (r in 0 until n) for (c in 0 until cols) if (filled(r, c)) drawRect(ink, Offset(left + c * cell + sh, top + r * cell + sh), Size(cell, cell))
     for (r in 0 until n) for (c in 0 until cols) if (filled(r, c)) drawRect(ink, Offset(left + c * cell - bw, top + r * cell - bw), Size(cell + 2f * bw, cell + 2f * bw))
     val bone = lerp(BrutalistPalette.Paper, Color(0xFFFFB0B0), overload * 0.35f)
+    val crack = ((overload - 0.35f) / 0.65f).coerceIn(0f, 1f)
     for (r in 0 until n) for (c in 0 until cols) {
         val ch = SKULL[r][c]
         if (ch == '.') continue
@@ -3377,6 +3384,7 @@ private fun DrawScope.drawSkull(cx: Float, cy: Float, cell: Float, overload: Flo
             'e' -> lerp(ink, crimson, overload)
             'n' -> lerp(ink, Color(0xFF8A0618), overload)
             't' -> lerp(ink, crimson, overload * 0.8f)
+            'c' -> lerp(bone, crimson, crack)
             else -> when {
                 !filled(r - 1, c) || !filled(r, c - 1) -> lerp(bone, Color.White, 0.5f)
                 !filled(r + 1, c) || !filled(r, c + 1) -> lerp(bone, ink, 0.3f)
@@ -3384,22 +3392,29 @@ private fun DrawScope.drawSkull(cx: Float, cy: Float, cell: Float, overload: Flo
             }
         }
         drawRect(color, Offset(left + c * cell, top + r * cell), Size(cell, cell))
-        if (ch == 'e' && overload > 0.3f) drawRect(crimson.copy(alpha = 0.22f * overload), Offset(left + c * cell - cell * 0.5f, top + r * cell - cell * 0.5f),
+        if ((ch == 'e' || ch == 'c') && overload > 0.3f) drawRect(crimson.copy(alpha = 0.22f * overload), Offset(left + c * cell - cell * 0.5f, top + r * cell - cell * 0.5f),
             Size(cell * 2f, cell * 2f))
     }
 }
 
-// Plays when ultra mode is switched on. It does not block touches. Timeline in seconds:
-//   0.00 to 0.14   the skull pops in from small to full size
-//   0.12 to 0.50   it overloads: eyes and details turn crimson, it jitters, with glitch slices and quick flashes at the end
-//   0.50 to 1.35   it shatters into pixel and angular shards that fly outward, spin and fade
-//   0.62 to 1.60   the stamp ULTRA MODE ACTIVATED lands, holds, then everything fades into the ultra screen
+// Plays when ultra mode is switched on. It does not block touches. Timeline in seconds (full version, about 3 s):
+//   0.00 to 0.22   the skull pops in from small to full size
+//   0.18 to 0.95   it overloads slowly: eyes, details and cracks turn crimson, it throbs and jitters harder and harder
+//   0.70 to 1.00   glitch slices (bands of the skull jump sideways) and quick flashes, more and more often
+//   1.00 to 2.10   it shatters into pixel and angular shards that fly outward, spin and fade
+//   1.22 to 2.70   the stamp ULTRA MODE ACTIVATED lands and holds, then everything fades into the ultra screen
 // With "UI animations" off only the stamp shows (short). With the animated background off there are fewer shards.
 @Composable
 fun UltraActivationOverlay(onDone: () -> Unit) {
     val cfg = LocalCfg.current
+    val ctx = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val quality = if (!cfg.anim) 0 else if (!cfg.bgAnim) 1 else 2
-    val total = if (quality == 0) 0.9f else 1.9f
+    val total = if (quality == 0) 0.9f else 3.0f
+    val glitchAt = 0.7f
+    val shatterAt = 1.0f
+    val stampAt = if (quality == 0) 0.05f else 1.22f
+    val stampLen = if (quality == 0) 0.15f else 0.18f
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
@@ -3409,8 +3424,15 @@ fun UltraActivationOverlay(onDone: () -> Unit) {
             if (t >= total) { onDone(); break }
         }
     }
-    val stampAt = if (quality == 0) 0.05f else 0.62f
-    val stampLen = if (quality == 0) 0.15f else 0.18f
+    // a heavy thud when the skull shatters and another one when the stamp lands (they follow the vibration setting)
+    LaunchedEffect(Unit) {
+        if (quality > 0) {
+            delay((shatterAt * 1000).toLong())
+            doBuzz(ctx, haptic, cfg.haptics, 2)
+            delay(((stampAt - shatterAt) * 1000).toLong())
+            doBuzz(ctx, haptic, cfg.haptics, 1)
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
             val d = density
@@ -3421,36 +3443,38 @@ fun UltraActivationOverlay(onDone: () -> Unit) {
             drawRect(Color.Black.copy(alpha = 0.62f * seg(t, 0f, 0.1f) * (1f - seg(t, total - 0.3f, total))))
             if (quality == 0) return@Canvas
             val c = Offset(w / 2f, h * 0.42f)
-            val cell = (minOf(w, h) * 0.5f / 13f).roundToInt().toFloat().coerceAtLeast(2f)
+            val cols = SKULL[0].length
+            val rows = SKULL.size
+            val cell = (minOf(w, h) * 0.56f / cols).roundToInt().toFloat().coerceAtLeast(2f)
             val bw = 2.dp.toPx()
             val frame = (t * 60f).toInt()
-            if (t < 0.52f) {
-                val scl = 0.12f + 0.88f * backOut(seg(t, 0f, 0.14f))
-                val ov = seg(t, 0.12f, 0.5f)
+            if (t < shatterAt) {
+                val scl = 0.12f + 0.88f * backOut(seg(t, 0f, 0.22f))
+                val ov = seg(t, 0.18f, 0.95f)
                 val jit = ov * ov * 7.dp.toPx()
-                val glitch = t >= 0.34f
-                withTransform({ translate((rnd(frame, 301) - 0.5f) * 2f * jit, (rnd(frame, 304) - 0.5f) * 2f * jit); scale(scl, scl, c) }) {
+                val throb = 1f + 0.05f * ov * sin(t * 24f)
+                val glitch = t >= glitchAt
+                val gl = seg(t, glitchAt, shatterAt)
+                withTransform({ translate((rnd(frame, 301) - 0.5f) * 2f * jit, (rnd(frame, 304) - 0.5f) * 2f * jit); scale(scl * throb, scl * throb, c) }) {
                     drawSkull(c.x, c.y, cell, ov * ov, bw, 0f)
-                    if (glitch && rnd(frame, 302) > 0.35f) for (k in 0 until 3) {
-                        val y0 = c.y - 6.5f * cell + rnd(frame, 310 + k) * 11f * cell
+                    if (glitch && rnd(frame, 302) > 0.6f - 0.3f * gl) for (k in 0 until 3) {
+                        val y0 = c.y - rows / 2f * cell + rnd(frame, 310 + k) * (rows - 2) * cell
                         val bh = cell * (1f + 2f * rnd(frame, 313 + k))
                         val off = (rnd(frame, 316 + k) - 0.5f) * cell * 5f
                         clipRect(left = 0f, top = y0, right = w, bottom = y0 + bh) { drawSkull(c.x, c.y, cell, ov * ov, bw, off) }
                     }
                 }
-                if (glitch && rnd(frame, 320) > 0.7f) drawRect((if (rnd(frame, 321) > 0.5f) Color.White else crimson).copy(alpha = 0.28f))
+                if (glitch && rnd(frame, 320) > 0.8f - 0.15f * gl) drawRect((if (rnd(frame, 321) > 0.5f) Color.White else crimson).copy(alpha = 0.28f))
             } else {
-                val ts = t - 0.52f
-                val k = (ts / 0.85f).coerceIn(0f, 1f)
+                val ts = t - shatterAt
+                val k = (ts / 1.1f).coerceIn(0f, 1f)
                 if (k < 1f) {
-                    val fl = (1f - ts / 0.12f).coerceIn(0f, 1f)
+                    val fl = (1f - ts / 0.14f).coerceIn(0f, 1f)
                     if (fl > 0f) drawRect(crimson.copy(alpha = fl * 0.55f))
-                    val rk = seg(ts, 0f, 0.5f)
+                    val rk = seg(ts, 0f, 0.6f)
                     if (rk in 0.001f..0.999f) drawCircle(crimson.copy(alpha = (1f - rk) * 0.8f), radius = rk * minOf(w, h) * 0.7f, center = c,
                         style = Stroke(width = (1f - rk) * 10f * d + 2f * d))
                     val tri = Path().apply { moveTo(0f, -1f); lineTo(0.8f, 0.6f); lineTo(-0.8f, 0.6f); close() }
-                    val cols = SKULL[0].length
-                    val rows = SKULL.size
                     val bone = BrutalistPalette.Paper
                     var idx = 0
                     for (r in 0 until rows) for (cc in 0 until cols) {
@@ -3468,7 +3492,7 @@ fun UltraActivationOverlay(onDone: () -> Unit) {
                         val rot = (rnd(idx, 332) - 0.5f) * 1080f * ts
                         val sz = cell * (0.8f + 0.9f * rnd(idx, 333))
                         val a = (1f - k).pow(1.3f)
-                        val col = if (ch == 'e' || idx % 3 == 0) crimson else if (idx % 3 == 1) bone else Color(0xFFD8D3C4)
+                        val col = if (ch == 'e' || ch == 'c' || idx % 3 == 0) crimson else if (idx % 3 == 1) bone else Color(0xFFD8D3C4)
                         withTransform({ translate(x, y); rotate(rot, Offset.Zero) }) {
                             if (idx % 2 == 0) {
                                 drawRect(ink.copy(alpha = a), Offset(-sz / 2f - bw, -sz / 2f - bw), Size(sz + 2f * bw, sz + 2f * bw))
@@ -4373,6 +4397,7 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
                                                     color = p.muted, fontSize = 12.sp)
                                             }
                                         }
+                                        item { VersionBadge(p) }
                                     }
                                     3 -> {
                                         item { Text(tx("{0} of {1} unlocked", ACH.count { it.id in s.ach }, ACH.size), color = p.muted) }
