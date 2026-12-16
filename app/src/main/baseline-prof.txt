@@ -1,0 +1,3 @@
+# Baseline profile: tells Android which parts of Life Quest to prepare in advance, so the release app opens faster.
+HSPLcom/dayx/lifequest/**->**(**)**
+Lcom/dayx/lifequest/**;

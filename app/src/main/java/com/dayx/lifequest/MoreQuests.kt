@@ -1,0 +1,60 @@
+package com.dayx.lifequest
+
+// More quests, so the daily list feels different from day to day.
+// These are added to the original list (renamed TPL_BASE in MainActivity.kt). Every category and every difficulty gets three more,
+// in all three kinds: a timer, a written note and a photo. Each line is: category (0 Body, 1 Mind, 2 Craft, 3 Social),
+// difficulty (0 Easy to 3 Elite), the title, the kind of proof and its number (minutes for a timer, characters for a note).
+// A photo quest whose title contains words like "cook" or "meal" gets the photo check for food. The others are not checked.
+val TPL_EXTRA = listOf(
+    Tpl(0, 0, "Do a 10-minute stretch in the morning before you check your phone", TIMER, 10),
+    Tpl(0, 0, "Dance to your favourite songs for 10 minutes", TIMER, 10),
+    Tpl(0, 0, "Write down how your body feels right now and what it needs", NOTE, 50),
+    Tpl(0, 1, "Go for a brisk 20-minute walk without headphones", TIMER, 20),
+    Tpl(0, 1, "Do a circuit of squats, push-ups and planks for 25 minutes", TIMER, 25),
+    Tpl(0, 1, "Cook something new with a vegetable you rarely eat", PHOTO, 0),
+    Tpl(0, 2, "A long mobility and core session for 45 minutes", TIMER, 45),
+    Tpl(0, 2, "Do an outdoor workout and photograph the place where you ended it", PHOTO, 0),
+    Tpl(0, 2, "Write what you ate today and one change you will make tomorrow", NOTE, 200),
+    Tpl(0, 3, "Train hard for 75 minutes with no phone breaks", TIMER, 75),
+    Tpl(0, 3, "Finish a tough workout and photograph the spot where you did it", PHOTO, 0),
+    Tpl(0, 3, "Write a one-month fitness plan with weekly goals and how you will track them", NOTE, 400),
+    Tpl(1, 0, "Sit quietly and just breathe for 10 minutes", TIMER, 10),
+    Tpl(1, 0, "Write one question you are curious about and your first guess", NOTE, 60),
+    Tpl(1, 0, "Describe your day so far in exactly three sentences", NOTE, 50),
+    Tpl(1, 1, "Learn something new for 25 minutes: a language, a skill or a topic", TIMER, 25),
+    Tpl(1, 1, "Write about a mistake you made recently and what it taught you", NOTE, 120),
+    Tpl(1, 1, "Solve a crossword, sudoku or puzzle and photograph your progress", PHOTO, 0),
+    Tpl(1, 2, "Study for 40 minutes with nothing open except your material", TIMER, 40),
+    Tpl(1, 2, "Teach an idea to an imaginary student by writing it out step by step", NOTE, 250),
+    Tpl(1, 2, "Memorise a poem or a list, write it from memory and photograph it", PHOTO, 0),
+    Tpl(1, 3, "A deep learning session of 100 minutes", TIMER, 100),
+    Tpl(1, 3, "Write a detailed review of a book, video or course you finished", NOTE, 500),
+    Tpl(1, 3, "Finish a chapter or lesson and photograph your notes", PHOTO, 0),
+    Tpl(2, 0, "Sketch or doodle anything for 15 minutes", TIMER, 15),
+    Tpl(2, 0, "Make your bed and straighten the space around it", PHOTO, 0),
+    Tpl(2, 0, "Write the one small thing that would make tomorrow easier", NOTE, 50),
+    Tpl(2, 1, "Learn a new skill from a tutorial for 30 minutes", TIMER, 30),
+    Tpl(2, 1, "Fix, mend or clean something that has been bothering you", PHOTO, 0),
+    Tpl(2, 1, "List three project ideas and pick the one to start", NOTE, 120),
+    Tpl(2, 2, "Build or practise something creative for 50 minutes", TIMER, 50),
+    Tpl(2, 2, "Photograph something you made with your own hands today", PHOTO, 0),
+    Tpl(2, 2, "Write a step-by-step plan to finish your most important task", NOTE, 300),
+    Tpl(2, 3, "A long maker session: 100 minutes on one creative project", TIMER, 100),
+    Tpl(2, 3, "Finish a creative piece from start to end and photograph the result", PHOTO, 0),
+    Tpl(2, 3, "Write a project brief with the goal, the steps, a deadline and your first action", NOTE, 450),
+    Tpl(3, 0, "Send a thank-you message to someone. What did you say?", NOTE, 40),
+    Tpl(3, 0, "Ask someone how their day was and write down one thing they told you", NOTE, 40),
+    Tpl(3, 0, "Share a snack or a small treat with someone and photograph it", PHOTO, 0),
+    Tpl(3, 1, "Play a game or enjoy a hobby together with someone for 20 minutes", TIMER, 20),
+    Tpl(3, 1, "Write down three things you appreciate about someone close to you", NOTE, 100),
+    Tpl(3, 1, "Help someone with a task and photograph the finished result", PHOTO, 0),
+    Tpl(3, 2, "Spend 40 minutes with a friend or family member, phones away", TIMER, 40),
+    Tpl(3, 2, "Write an honest message to someone you want to reconnect with", NOTE, 180),
+    Tpl(3, 2, "Cook or bake something and share it with someone", PHOTO, 0),
+    Tpl(3, 3, "A long hangout: 90 minutes of real conversation with someone", TIMER, 90),
+    Tpl(3, 3, "Write a letter to someone you rarely tell how much they matter", NOTE, 350),
+    Tpl(3, 3, "Bring people together for something and photograph the day", PHOTO, 0)
+)
+
+// The list the whole app uses: the original quests plus the extra ones.
+val TPL: List<Tpl> by lazy { TPL_BASE + TPL_EXTRA }

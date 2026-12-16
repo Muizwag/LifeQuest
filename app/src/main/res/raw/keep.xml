@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keeps every sound in res/raw in the release build, even if a sound is looked up by its name. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/*" />

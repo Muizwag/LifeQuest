@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // The version shown in the badge. Change it here when you release a new version.
-const val APP_VERSION = "v1.0.0"
+const val APP_VERSION = "v1.1.0"
 
 // A tiny, quiet version tag for the bottom of Settings: pixel font, muted colour, hard 2 dp border like the rest of the app.
 // It has no safe-area padding of its own because it sits inside the Settings list, and the list already stays clear of the

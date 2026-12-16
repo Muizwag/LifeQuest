@@ -240,7 +240,7 @@ fun tierName(i: Int) = tx(TIERS_EN[i.coerceIn(0, 4)])
 fun catIcon(i: Int) = when (i) { 0 -> "\uD83D\uDCAA"; 1 -> "\uD83E\uDDE0"; 2 -> "\uD83D\uDEE0\uFE0F"; else -> "\uD83D\uDCAC" }
 val TITLES: List<String> get() = listOf(tx("Newcomer"), tx("Apprentice"), tx("Adventurer"), tx("Trailblazer"), tx("Veteran"), tx("Champion"), tx("Master"), tx("Legend"))
 
-val TPL = listOf(
+val TPL_BASE = listOf(
     // Body
     Tpl(0, 0, "Take a 15-minute walk outside", TIMER, 15),
     Tpl(0, 0, "Stretch or do mobility work for 10 minutes", TIMER, 10),
@@ -810,7 +810,7 @@ fun buildBackup(ctx: Context, pr: SharedPreferences, user: String, st: State): J
     val extra = JSONObject()
     for ((key, v) in pr.all) {
         if (!key.endsWith(k) || key.length <= k.length) continue
-        if (key.startsWith("u_") || key.startsWith("n_") || key.startsWith("s_") || key.startsWith("bk_")) continue
+        if (key.startsWith("u_") || key.startsWith("n_") || key.startsWith("s_") || key.startsWith("bk_") || key.startsWith("mh_")) continue
         if (others.any { key.endsWith(it) }) continue
         val prefix = key.removeSuffix(k)
         when (v) {
@@ -1559,9 +1559,9 @@ fun GlassBackdrop(p: Pal, content: @Composable () -> Unit) {
     val cfg = LocalCfg.current
     val ultra = LocalUltra.current
     val inf = rememberInfiniteTransition(label = "bg")
-    val phaseS = if (cfg.bgAnim) inf.animateFloat(0f, 1f, infiniteRepeatable(tween(if (ultra) 7000 else 16000, easing = LinearEasing)), label = "phase")
+    val phaseS = if (cfg.bgAnim) rememberSlowPhase(if (ultra) 7000 else 16000)
     else remember { mutableStateOf(0.3f) }
-    val driftS = if (cfg.bgAnim) inf.animateFloat(0f, 1f, infiniteRepeatable(tween(if (ultra) 4500 else 9000), RepeatMode.Reverse), label = "drift")
+    val driftS = if (cfg.bgAnim) rememberSlowPhase(if (ultra) 4500 else 9000, pingPong = true)
     else remember { mutableStateOf(0.5f) }
     val red = if (ultra) Color(0xFFFF1E38) else Color(0xFFFF1F2E)
     val green = if (ultra) Color(0xFF8A0F20) else Color(0xFF4DFF3A)
@@ -1595,13 +1595,13 @@ fun GlassBackdrop(p: Pal, content: @Composable () -> Unit) {
         val auraCol = lerp(p.xp, Color(0xFF5BA5FF), apower)
         val auraStyle = LocalAura.current
         val rgStars = LocalMasterStars.current
-        if (auraStyle != 0) Canvas(Modifier.fillMaxSize().graphicsLayer {}) { auraScreen(auraStyle, level, phaseS.value, cfg.glows, cfg.bgAnim, rgStars, ultra) }
-        if (auraStyle == 0 && level >= 2 && cfg.glows) Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
+        if (auraStyle != 0 || level >= 2) AuraScreenLayer(auraStyle, level, phaseS, cfg.glows, cfg.bgAnim, rgStars, ultra)
+        if (false && auraStyle == 0 && level >= 2 && cfg.glows) Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
             val pulse = 0.85f + 0.15f * sin(phaseS.value * 2f * PI.toFloat() * 3f)
             drawRect(brush = Brush.radialGradient(0.55f to Color.Transparent, 1f to auraCol.copy(alpha = (0.07f + 0.20f * apower) * pulse),
                 center = center, radius = maxOf(size.width, size.height) * 0.72f))
         }
-        if (auraStyle == 0 && level >= 3 && cfg.bgAnim) Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
+        if (false && auraStyle == 0 && level >= 3 && cfg.bgAnim) Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
             val w = size.width
             val h = size.height
             val d = density
@@ -1838,7 +1838,8 @@ fun ToggleRow(p: Pal, label: String, hint: String, on: Boolean, onChange: (Boole
             Text(label, color = p.ink, fontWeight = FontWeight.SemiBold)
             Text(hint, color = p.muted, fontSize = 12.sp)
         }
-        BedrockSwitch(checked = on, onCheckedChange = onChange, animate = LocalCfg.current.anim, onTap = tap)
+        val sfxCtx = LocalContext.current
+        BedrockSwitch(checked = on, onCheckedChange = { v -> Sfx.play(sfxCtx, if (v) Sfx.CLASP else Sfx.UNCLASP); onChange(v) }, animate = LocalCfg.current.anim, onTap = tap)
     }
 }
 
@@ -2259,20 +2260,20 @@ fun LevelRing(p: Pal, lvl: Int, frac: Float, dia: Dp, slot: Dp = 24.dp, showAura
     val ultra = LocalUltra.current
     val a by animateFloatAsState(frac.coerceIn(0f, 1f), tween(if (cfg.anim) 700 else 0), label = "ring")
     val inf = rememberInfiniteTransition(label = "glow")
-    val gaS = if (cfg.anim) inf.animateFloat(0.15f, 0.42f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "ga")
+    val gaS = if (cfg.anim) rememberSlowPhase(1600, pingPong = true, from = 0.15f, to = 0.42f)
     else remember { mutableStateOf(0.28f) }
     val auraScale = 1.1f
     Box(Modifier.size(dia + slot * 2), contentAlignment = Alignment.Center) {
         val auraLvl = LocalLevel.current
         val apw = ((auraLvl - 1) / 30f).coerceIn(0f, 1f)
-        val spin = if (cfg.anim) inf.animateFloat(0f, 1f, infiniteRepeatable(tween(if (ultra) 4200 else 8000, easing = LinearEasing)), label = "spin")
+        val spin = if (cfg.anim) rememberSlowPhase(if (ultra) 4200 else 8000)
         else remember { mutableStateOf(0f) }
         val auraStyle = LocalAura.current
         val rgStars = LocalMasterStars.current
         val look = LocalLook.current
         val pal = activePalette(auraStyle, p, apw, look, ultra)
-        if (!showAura) { } else if (auraStyle != 0) Canvas(Modifier.requiredSize(dia + slot * 2).clipToBounds()) {
-            auraRing(auraStyle, auraLvl, center, dia.toPx() / 2f + 2f * density, spin.value, density * auraScale, rgStars, ultra)
+        if (!showAura) { } else if (auraStyle != 0 || auraLvl >= 2) Canvas(Modifier.requiredSize(dia + slot * 2).clipToBounds()) {
+            auraRingV2(auraStyle, auraLvl, center, dia.toPx() / 2f + 2f * density, spin.value, density * auraScale, rgStars, ultra)
         } else if (auraLvl >= 2) Canvas(Modifier.requiredSize(dia + slot * 2).clipToBounds()) {
             val c = center
             val d = density * auraScale
@@ -3344,23 +3345,24 @@ fun LearnedCard(p: Pal, s: State, beh: BehaviorProfile, now: Long) {
 // narrow into the upper jaw, two rows of teeth and a pointed chin.
 // # = bone, e = eye sockets, n = nose, t = teeth gaps, c = a crack that glows crimson when the skull overloads.
 private val SKULL = listOf(
-    "....#######....",
-    "..#####c#####..",
-    ".#####c#######.",
-    "######cc#######",
-    "#######c#######",
-    "########c######",
-    "###############",
+    "....#####c#....",
+    "..###c####c##..",
+    ".###c######c##.",
+    "###c###c####c##",
+    "##c####c#####c#",
+    "#c#####c#######",
+    "###c###c#######",
     "##eeee###eeee##",
     "#eeeeee#eeeeee#",
     "#eeeeee#eeeeee#",
-    "##eeee#n#eeee##",
-    ".####nnnnn####.",
-    "..####nnn####..",
-    "...#########...",
-    "...#t#t#t#t#...",
-    "....#t#t#t#....",
-    ".....#####.....")
+    "#ceeee#n#eeeec#",
+    ".#c###nnn###c#.",
+    "..#c#######c#..",
+    "...ct#t#t#tc...",
+    "....c#####c....",
+    ".....c###c.....",
+    "......#c#......",
+    ".......c.......")
 
 // Draws the skull at the middle (cx, cy): hard shadow, black border, bone with bevel. overload 0..1 turns the eyes and the details
 // crimson, tints the bone and lights the cracks. ox shifts it sideways (used for the glitch slices).
@@ -3410,10 +3412,10 @@ fun UltraActivationOverlay(onDone: () -> Unit) {
     val ctx = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val quality = if (!cfg.anim) 0 else if (!cfg.bgAnim) 1 else 2
-    val total = if (quality == 0) 0.9f else 3.0f
-    val glitchAt = 0.7f
-    val shatterAt = 1.0f
-    val stampAt = if (quality == 0) 0.05f else 1.22f
+    val total = if (quality == 0) 0.9f else 4.4f
+    val glitchAt = 0.6f
+    val shatterAt = 2.0f
+    val stampAt = if (quality == 0) 0.05f else 2.22f
     val stampLen = if (quality == 0) 0.15f else 0.18f
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
@@ -3423,6 +3425,13 @@ fun UltraActivationOverlay(onDone: () -> Unit) {
             t = (nowN - start) / 1_000_000_000f
             if (t >= total) { onDone(); break }
         }
+    }
+    LaunchedEffect(Unit) {
+        if (quality > 0) Sfx.play(ctx, Sfx.THROTTLE)
+        delay((stampAt * 1000).toLong())
+        Sfx.play(ctx, Sfx.SLAM)
+        delay(350)
+        Sfx.play(ctx, Sfx.BRAAM)
     }
     // a heavy thud when the skull shatters and another one when the stamp lands (they follow the vibration setting)
     LaunchedEffect(Unit) {
@@ -3450,21 +3459,22 @@ fun UltraActivationOverlay(onDone: () -> Unit) {
             val frame = (t * 60f).toInt()
             if (t < shatterAt) {
                 val scl = 0.12f + 0.88f * backOut(seg(t, 0f, 0.22f))
-                val ov = seg(t, 0.18f, 0.95f)
+                val ov = seg(t, 0.18f, 1.95f)
                 val jit = ov * ov * 7.dp.toPx()
                 val throb = 1f + 0.05f * ov * sin(t * 24f)
                 val glitch = t >= glitchAt
                 val gl = seg(t, glitchAt, shatterAt)
+                val dropout = rnd(frame / 2, 340) < 0.04f + 0.4f * gl * gl
                 withTransform({ translate((rnd(frame, 301) - 0.5f) * 2f * jit, (rnd(frame, 304) - 0.5f) * 2f * jit); scale(scl * throb, scl * throb, c) }) {
-                    drawSkull(c.x, c.y, cell, ov * ov, bw, 0f)
-                    if (glitch && rnd(frame, 302) > 0.6f - 0.3f * gl) for (k in 0 until 3) {
+                    if (!dropout) drawSkull(c.x, c.y, cell, ov * ov, bw, 0f)
+                    if (glitch && rnd(frame, 302) > 0.85f - 0.5f * gl) for (k in 0 until 3) {
                         val y0 = c.y - rows / 2f * cell + rnd(frame, 310 + k) * (rows - 2) * cell
                         val bh = cell * (1f + 2f * rnd(frame, 313 + k))
                         val off = (rnd(frame, 316 + k) - 0.5f) * cell * 5f
                         clipRect(left = 0f, top = y0, right = w, bottom = y0 + bh) { drawSkull(c.x, c.y, cell, ov * ov, bw, off) }
                     }
                 }
-                if (glitch && rnd(frame, 320) > 0.8f - 0.15f * gl) drawRect((if (rnd(frame, 321) > 0.5f) Color.White else crimson).copy(alpha = 0.28f))
+                if (glitch && rnd(frame, 320) > 0.95f - 0.3f * gl) drawRect((if (rnd(frame, 321) > 0.5f) Color.White else crimson).copy(alpha = 0.28f))
             } else {
                 val ts = t - shatterAt
                 val k = (ts / 1.1f).coerceIn(0f, 1f)
@@ -3682,7 +3692,7 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
             var acc = 0f
             override fun onPreScroll(available: ScrollOffset, source: NestedScrollSource): ScrollOffset {
                 val dy = available.y
-                if (dy != 0f) {
+                if (dy != 0f && tab != 4) {
                     if (dy * acc < 0f) acc = 0f
                     acc += dy
                     if (acc < -280f) headerCollapsed = true else if (acc > 160f) headerCollapsed = false
@@ -3710,7 +3720,9 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
     LaunchedEffect(Unit) { if (remindOn) scheduleAll(ctx, prefs) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
+    var firstRun by remember { mutableStateOf(true) }
     LaunchedEffect(resume) {
+        if (firstRun) { firstRun = false; delay(2500); cleanDrafts(); return@LaunchedEffect }
         val r = rollover(s, beh, System.currentTimeMillis())
         s = r.first
         beh = r.second
@@ -3750,6 +3762,7 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
         s = r.first
         saveState(prefs, sk, r.first)
         val after = lvlOf(r.first.xp, 50)
+        if (r.first.xp > old.xp) Sfx.play(ctx, Sfx.STREAK)
         if (after > before) {
             levelUp = after
             // a newly unlocked aura gets its own celebration, otherwise the active aura is used
@@ -3823,6 +3836,7 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
         prefs.edit().remove("u_$k").remove("n_$k").apply()
         saveExec.execute { prefs.edit().remove(sk).apply() }
         Behavior.clear(prefs, user)
+        Wellbeing.wipe(prefs, user)
         avatarFile(ctx, user).delete()
         onLogout()
     }
@@ -3880,6 +3894,46 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
             lost = 0, lostGap = 0, lostAt = "") to emptyList())
     }
 
+    fun claimAllReady() {
+        val nowMs = System.currentTimeMillis()
+        val ready = s.quests.filter { it.proof == TIMER && it.timerStart > 0L && !it.done && (nowMs - it.timerStart) / 1000 >= it.param * 60L }
+        if (ready.isEmpty()) return
+        doBuzz(ctx, haptic, cfg.haptics, 2)
+        val today = LocalDate.now()
+        val hr = LocalTime.now().hour
+        var st = s
+        var b = beh
+        var single: List<String> = emptyList()
+        for (q in ready) {
+            val bst = Behavior.xpBoost(b, q.cat, hr, nowMs, today.toEpochDay())
+            val res = complete(st, q.id, "", "", bst.multiplier)
+            st = res.first
+            single = res.second
+            b = Behavior.onCompleted(b, q.cat, q.tier, q.proof, hr, nowMs, today.toEpochDay())
+        }
+        val gained = st.xp - s.xp
+        beh = b
+        Behavior.save(prefs, user, b)
+        commit(st to (if (ready.size == 1) single else emptyList()))
+        if (ready.size > 1) toasts.show(ToastKind.QuestComplete, tx("Claim all"), "+" + gained + " XP", 4500L)
+    }
+    fun wellbeingBadDay(): Boolean {
+        if (Wellbeing.badDayDone(prefs, user)) return false
+        Wellbeing.markBadDay(prefs, user)
+        val today = LocalDate.now().toString()
+        val r = unlock(s.copy(xp = s.xp + 10, lastActive = if (s.streak > 0) today else s.lastActive, ultra = false), mutableListOf())
+        commit(r.first to (listOf(tx("Rest day counted: +10 XP. Your streak is safe.")) + r.second))
+        return true
+    }
+
+    fun wellbeingTransfer(title: String, proof: Int, param: Int): Boolean {
+        if (SafetyCheck.check(title) != null) return false
+        if (s.quests.any { it.title == title }) return false
+        val q = Quest("mh" + System.currentTimeMillis(), title, 1, 0, proof, param, 20, System.currentTimeMillis(), custom = true)
+        commit(s.copy(quests = s.quests + q) to emptyList())
+        toasts.show(ToastKind.Info, tx("Quest added to your board"), "", 3500L)
+        return true
+    }
     val p = if (s.ultra) UltraPal else Dark
     val t = LocalDate.now().toString()
     val y = LocalDate.now().minusDays(1).toString()
@@ -3904,10 +3958,15 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
             LocalUltra provides s.ultra,
             LocalBrutalistShadow provides (if (s.ultra) UltraRed else BrutalistPalette.Ink)) {
             GlassBackdrop(p) {
+                val wb = rememberWellbeingUi()
+                LaunchedEffect(tab) { if (tab != 4) wb.unlocked = false }
+                val wbF = rememberWellbeingOpen(tab == 4 && wb.unlocked)
+                if (tab == 4) WellbeingSky(wbF, wb)
                 Scaffold(containerColor = Color.Transparent, bottomBar = {
                     BrutalistTabBar(
                         tabs = listOf(BrutalistTab(BrutalistTabIcon.Quests, tx("Quests")), BrutalistTab(BrutalistTabIcon.History, tx("History")),
                             BrutalistTab(BrutalistTabIcon.Stats, tx("Stats")), BrutalistTab(BrutalistTabIcon.Trophies, tx("Trophies")),
+                            BrutalistTab(BrutalistTabIcon.Wellbeing, tx("Wellbeing")),
                             BrutalistTab(BrutalistTabIcon.Settings, tx("Settings"))),
                         selected = tab, springy = cfg.anim, fancy = cfg.glows,
                         onSelect = { i -> tap(); tab = i },
@@ -3915,8 +3974,8 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
                 }) { inner ->
                     Column(Modifier.fillMaxSize().padding(inner).padding(horizontal = 16.dp).nestedScroll(scrollConn)) {
                         Spacer(Modifier.height(8.dp))
-                        Hud(p, s, lvl, lo, hi, liveStreak, avatar, hudCompactPref || headerCollapsed,
-                            if (!hudCompactPref && headerCollapsed) ({ headerCollapsed = false }) else null) { pickPhoto() }
+                        Hud(p, s, lvl, lo, hi, liveStreak, avatar, hudCompactPref || headerCollapsed || tab == 4,
+                            if (!hudCompactPref && headerCollapsed && tab != 4) ({ headerCollapsed = false }) else null) { pickPhoto() }
                         Spacer(Modifier.height(12.dp))
                         AnimatedContent(targetState = tab, modifier = Modifier.weight(1f).fillMaxWidth(), label = "tabs", transitionSpec = {
                             if (!cfg.anim) EnterTransition.None togetherWith ExitTransition.None
@@ -3929,7 +3988,7 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
                             val pastGroups = remember(s.log, t) {
                                 if (tabNow == 1) s.log.filter { it.day != t }.asReversed().take(120).groupBy { it.day } else emptyMap()
                             }
-                            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp),
+                            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = if (tabNow == 4) 0.dp else 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 when (tabNow) {
                                     0 -> {
@@ -3975,6 +4034,8 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
                                                 Text(tx("Every quest needs proof. Tomorrow's quests adapt to how you do."), color = p.muted, fontSize = 12.sp)
                                             }
                                         }
+                                        val readyCount = s.quests.count { it.proof == TIMER && it.timerStart > 0L && !it.done && (now - it.timerStart) / 1000 >= it.param * 60L }
+                                        if (readyCount > 0) item { ClaimAllCard(p, readyCount) { claimAllReady() } }
                                         itemsIndexed(shownQuests, key = { _, q -> q.id }) { idx, q ->
                                             val running = q.proof == TIMER && q.timerStart > 0 && !q.done
                                             val left = if (running) q.param * 60L - (now - q.timerStart) / 1000 else 0L
@@ -4088,6 +4149,9 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
                                         }
                                     }
                                     4 -> {
+                                        item { Box(Modifier.fillParentMaxSize()) { WellbeingTab(p, user, prefs, wb, wbF, { wellbeingBadDay() }, { t, pr, pa -> wellbeingTransfer(t, pr, pa) }) } }
+                                    }
+                                    5 -> {
                                         item {
                                             Card2(p, Modifier.fillMaxWidth()) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4397,6 +4461,7 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
                                                     color = p.muted, fontSize = 12.sp)
                                             }
                                         }
+                                        item { SoundCard(p) }
                                         item { VersionBadge(p) }
                                     }
                                     3 -> {
@@ -4465,7 +4530,7 @@ fun Game(resume: Int, user: String, splashDone: Boolean, onLogout: () -> Unit) {
                     title = { Text(tx("Personal quest"), color = p.ink, fontWeight = FontWeight.ExtraBold) },
                     text = {
                         AddForm(p) { name, cat, proof ->
-                            if (s.quests.any { it.custom && !it.id.startsWith("test") }) {
+                            if (s.quests.any { it.custom && !it.id.startsWith("test") && !it.id.startsWith("mh") }) {
                                 Toast.makeText(ctx, tx("One personal quest per day"), Toast.LENGTH_SHORT).show()
                             } else {
                                 val q = Quest("c" + System.currentTimeMillis(), name, cat, 0, proof,
@@ -4598,13 +4663,25 @@ fun Root(resume: Int) {
     val cfg0 = remember { loadCfg(prefs, if (lowRam) CFG_LOW else CFG_HIGH) }
     var user by remember { mutableStateOf(prefs.getString("session", null)) }
     var showSplash by rememberSaveable { mutableStateOf(cfg0.intro) }
+    // The app flies in from behind while the intro zooms away. With no intro it is already landed.
+    var landing by rememberSaveable { mutableStateOf(!cfg0.intro) }
+    val land by animateFloatAsState(if (landing) 1f else 0f,
+        if (cfg0.anim) spring(dampingRatio = 0.6f, stiffness = 55f) else tween(0), label = "land")
     val p = Dark
     MaterialTheme(typography = PixelTypography, colorScheme = LqScheme, shapes = LqShapes) {
         CompositionLocalProvider(LocalCfg provides cfg0, LocalTextStyle provides TextStyle(fontFamily = PixelFont)) {
-            val u = user
-            if (u == null) AuthScreen(p, prefs) { n -> prefs.edit().putString("session", n).apply(); user = n }
-            else key(u) { Game(resume, u, !showSplash) { prefs.edit().remove("session").apply(); user = null } }
-            AnimatedVisibility(visible = showSplash, exit = fadeOut(tween(500))) { Splash(p) { showSplash = false } }
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                alpha = (land * 1.4f).coerceIn(0f, 1f)
+                val sc = 1.7f - 0.7f * land
+                scaleX = sc; scaleY = sc
+            }) {
+                val u = user
+                if (u == null) AuthScreen(p, prefs) { n -> prefs.edit().putString("session", n).apply(); user = n }
+                else key(u) { Game(resume, u, !showSplash) { prefs.edit().remove("session").apply(); user = null } }
+            }
+            AnimatedVisibility(visible = showSplash, exit = ExitTransition.None) {
+                IntroSplash(p, onLeave = { landing = true }) { showSplash = false }
+            }
         }
     }
 }
